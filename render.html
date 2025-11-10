@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Demo Script Teleprompter</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #000;
+            color: #fff;
+            font-family: 'Arial', sans-serif;
+            overflow: hidden;
+        }
+
+        #controls {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0, 0, 0, 0.9);
+            padding: 15px;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            border-bottom: 2px solid #333;
+        }
+
+        button {
+            background: #10B981;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        button:hover {
+            background: #059669;
+            transform: translateY(-1px);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button.secondary {
+            background: #374151;
+        }
+
+        button.secondary:hover {
+            background: #4B5563;
+        }
+
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        label {
+            font-size: 14px;
+            color: #9CA3AF;
+        }
+
+        input[type="range"] {
+            width: 120px;
+            cursor: pointer;
+        }
+
+        .speed-display, .font-display {
+            min-width: 40px;
+            text-align: center;
+            color: #10B981;
+            font-weight: 600;
+        }
+
+        #prompter-container {
+            margin-top: 80px;
+            height: calc(100vh - 80px);
+            overflow-y: auto;
+            scroll-behavior: smooth;
+        }
+
+        #prompter-container::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        #prompter-container::-webkit-scrollbar-track {
+            background: #1F2937;
+        }
+
+        #prompter-container::-webkit-scrollbar-thumb {
+            background: #10B981;
+            border-radius: 4px;
+        }
+
+        #script {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px;
+            line-height: 1.8;
+        }
+
+        .section {
+            margin-bottom: 50px;
+        }
+
+        .timestamp {
+            color: #10B981;
+            font-weight: 700;
+            font-size: 1.1em;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .stage-direction {
+            color: #60A5FA;
+            font-style: italic;
+            margin: 10px 0;
+            padding-left: 20px;
+            border-left: 3px solid #60A5FA;
+        }
+
+        .speech {
+            font-size: 1.2em;
+            margin: 15px 0;
+            color: #F3F4F6;
+        }
+
+        .pause {
+            color: #FBBF24;
+            font-style: italic;
+            display: inline;
+        }
+
+        .emphasis {
+            color: #10B981;
+            font-weight: 600;
+        }
+
+        h2 {
+            color: #10B981;
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #374151;
+        }
+
+        .marker {
+            position: fixed;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: #EF4444;
+            top: 50%;
+            pointer-events: none;
+            z-index: 50;
+            box-shadow: 0 0 10px rgba(239, 68, 68, 0.8);
+        }
+
+        #end-spacer {
+            height: 80vh;
+        }
+    </style>
+</head>
+<body>
+    <div id="controls">
+        <button id="playPause">▶ Play</button>
+        <button id="reset" class="secondary">↺ Reset</button>
+
+        <div class="control-group">
+            <label>Speed:</label>
+            <input type="range" id="speed" min="1" max="10" value="3" step="1">
+            <span class="speed-display" id="speedDisplay">3</span>
+        </div>
+
+        <div class="control-group">
+            <label>Font Size:</label>
+            <input type="range" id="fontSize" min="12" max="28" value="20" step="2">
+            <span class="font-display" id="fontDisplay">20</span>
+        </div>
+
+        <button id="toggleMarker" class="secondary">Hide Marker</button>
+    </div>
+
+    <div class="marker" id="marker"></div>
+
+    <div id="prompter-container">
+        <div id="script">
+            <h2>Sydney Metro Infrastructure - Multi-Document Demo Script</h2>
+
+            <div class="section">
+                <span class="timestamp">[0:00-0:08] HOOK</span>
+                <p class="stage-direction">SCREEN: Dashboard showing completed project with 10+ documents</p>
+                <p class="stage-direction">FACE: Visible in Loom bubble, confident but not cocky</p>
+                <p class="speech">"Hey Peter - Varun here. Since we last spoke, I built this: a multi-document tender response platform. Let me show you what it does."</p>
+                <p class="pause">[Pause 1 second, let dashboard sink in]</p>
+            </div>
+
+            <div class="section">
+                <span class="timestamp">[0:08-0:35] PROBLEM + SOLUTION FRAMING</span>
+                <p class="stage-direction">SCREEN: Stay on dashboard, gesture to multiple documents</p>
+                <p class="speech">"Real tenders don't need one document - they need ten, fifteen different submissions. Technical specs, bill of quantities, risk registers, methodologies, subcontractor lists, quality plans. Current tools handle one output per project. Teams either run the workflow multiple times or manually split everything themselves."</p>
+                <p class="stage-direction">SCREEN: Click to "New Project" - transition to fresh project creation</p>
+                <p class="speech">"So I built a system that analyzes tender requirements, identifies every document that needs to be created, and generates them all in one workflow. Works for any industry - construction, IT services, consulting, whatever the tender asks for. Let me walk you through it."</p>
+            </div>
+
+            <div class="section">
+                <span class="timestamp">[0:35-1:15] ORG SETUP + PROJECT CREATION</span>
+                <p class="stage-direction">SCREEN: New project creation form</p>
+                <p class="speech">"Organizations start by uploading their company knowledge base - capability statements, past project case studies, certifications, whatever evidence they want AI to reference when writing."</p>
+                <p class="stage-direction">SCREEN: Quick flash to org documents page if easy, or just mention</p>
+                <p class="speech">"That's already set up for this demo. Now I'll create a new project."</p>
+                <p class="stage-direction">SCREEN: Fill out project form</p>
+                <ul style="margin-left: 40px; color: #9CA3AF; font-size: 0.9em;">
+                    <li>Project name: "Sydney Metro Infrastructure Tender"</li>
+                    <li>Client: "Transport for NSW"</li>
+                    <li>Deadline: [pick date ~2 weeks out]</li>
+                </ul>
+                <p class="speech">"Creating a project: Sydney Metro Infrastructure Tender, Transport for NSW, deadline in two weeks."</p>
+                <p class="stage-direction">SCREEN: Upload RFT document - drag and drop or file picker</p>
+                <p class="speech">"Now uploading the RFT document. This is a construction tender with typical requirements - technical approach, project methodology, cost breakdown, risk management, all the standard submissions."</p>
+                <p class="stage-direction">SCREEN: File uploads, show processing indicator</p>
+                <p class="speech">"System extracts the text content automatically. Now comes the interesting part."</p>
+            </div>
+
+            <div class="section">
+                <span class="timestamp">[1:15-2:15] KILLER MOMENT - AI ANALYSIS</span>
+                <p class="stage-direction">SCREEN: Click "Analyze Requirements" or similar button</p>
+                <p class="speech">"I'll click '<span class="emphasis">Analyze Requirements</span>.' The AI reads through the entire RFT and figures out every document that needs to be submitted."</p>
+                <p class="stage-direction">SCREEN: Loading state, then document list populates</p>
+                <p class="pause">[Pause as list appears - let it breathe for 2 seconds]</p>
+                <p class="speech">"And there we go. <span class="emphasis">Ten different documents</span> identified automatically:"</p>
+                <p class="stage-direction">SCREEN: Scroll through list slowly, reading 4-5 out loud</p>
+                <p class="speech">"Technical Specification, Bill of Quantities, Project Methodology, Risk Management Plan, Quality Assurance Plan, Work Health and Safety Plan, Subcontractor Schedule, Project Timeline, Environmental Management Plan, and Stakeholder Engagement Strategy."</p>
+                <p class="stage-direction">SCREEN: Click to expand one document's requirements</p>
+                <p class="speech">"Each document has its specific requirements extracted from the RFT. For example, the Technical Specification here has <span class="emphasis">eight mandatory requirements</span> - cloud architecture approach, scalability requirements, security protocols, all pulled directly from the tender documents with references to where they came from."</p>
+                <p class="stage-direction">SCREEN: Collapse that, show the full list again</p>
+                <p class="speech">"<span class="emphasis">No hardcoded inputs. No manual setup.</span> The AI just figures out what the tender is asking for. If this was an IT services tender, you'd see different documents. Healthcare tender, different again. It adapts."</p>
+            </div>
+
+            <div class="section">
+                <span class="timestamp">[2:15-2:50] TEAM ASSIGNMENT + BULK GENERATION</span>
+                <p class="stage-direction">SCREEN: Show assignment dropdowns or team UI if prominent</p>
+                <p class="speech">"Now users can assign documents to team members - tech lead takes Technical Specification, project manager handles Methodology, finance does Bill of Quantities. Everyone works in parallel."</p>
+                <p class="stage-direction">SCREEN: For demo, keep assignments simple or skip to generation</p>
+                <p class="speech">"For this demo, I'll generate all documents at once."</p>
+                <p class="stage-direction">SCREEN: Click "Generate All Documents" or equivalent</p>
+                <p class="speech">"One click - '<span class="emphasis">Generate All Documents</span>.' The AI uses the organization's knowledge base, the RFT requirements, and any custom instructions the company provided about tone, format, or focus areas."</p>
+                <p class="stage-direction">SCREEN: Show progress indicators or loading states</p>
+                <p class="speech">"Ten documents, generating simultaneously. This takes about two minutes depending on document complexity."</p>
+                <p class="stage-direction">SCREEN: If real-time generation too slow, cut to already-generated state</p>
+                <p class="speech">"And we're done. <span class="emphasis">Ten complete documents</span>, ready for review."</p>
+            </div>
+
+            <div class="section">
+                <span class="timestamp">[2:50-3:30] INLINE AI EDITING</span>
+                <p class="stage-direction">SCREEN: Click into one document - open the editor</p>
+                <p class="speech">"Now here's the <span class="emphasis">critical feature</span>: AI isn't perfect. Sometimes the writing quality isn't quite right, or it needs more technical depth, or you want to add specific evidence."</p>
+                <p class="stage-direction">SCREEN: Scroll to a paragraph, select text</p>
+                <p class="speech">"I'll select this paragraph here. When you select any text, you get inline AI actions."</p>
+                <p class="stage-direction">SCREEN: Show AI popup menu with options</p>
+                <p class="speech">"I can ask it to expand, add evidence from our case studies, make it more technical, check compliance against requirements, or just give it a custom instruction."</p>
+                <p class="stage-direction">SCREEN: Click "Make more technical" or "Add evidence"</p>
+                <p class="speech">"I'll click '<span class="emphasis">Add evidence</span>.' The AI pulls relevant project examples from the company's uploaded knowledge base and weaves them in."</p>
+                <p class="stage-direction">SCREEN: Text updates inline with new content</p>
+                <p class="pause">[Pause 1 second to show the change]</p>
+                <p class="speech">"Done. <span class="emphasis">No regenerating the entire document. No switching screens.</span> Just instant, in-context improvements. This is how you make AI writing actually usable - fast corrections right where you need them."</p>
+                <p class="stage-direction">SCREEN: Scroll to show rest of document briefly</p>
+                <p class="speech">"Each document can be edited individually, or if they're good to go, just export."</p>
+            </div>
+
+            <div class="section">
+                <span class="timestamp">[3:30-3:50] EXPORT + DASHBOARD</span>
+                <p class="stage-direction">SCREEN: Click export or go back to project dashboard</p>
+                <p class="speech">"Back on the project dashboard, you can see all documents with their status. Export individually as Word files, or download everything as a complete tender package."</p>
+                <p class="stage-direction">SCREEN: Click "Export All" or show ZIP download if implemented</p>
+                <p class="speech">"One ZIP file: Technical_Spec.docx, Bill_of_Quantities.docx, Risk_Plan.docx - complete tender submission ready to go."</p>
+            </div>
+
+            <div class="section">
+                <span class="timestamp">[3:50-4:15] MOBILE OPTIMIZATION</span>
+                <p class="stage-direction">SCREEN: Resize browser window to mobile width</p>
+                <p class="speech">"You mentioned mobile optimization in your email. Let me show you that quickly."</p>
+                <p class="stage-direction">SCREEN: Window now at ~375px width, mobile layout kicks in</p>
+                <p class="speech">"Same workflow, fully responsive. Dashboard, document list, editor - everything scales down."</p>
+                <p class="stage-direction">SCREEN: Navigate through 2-3 screens quickly</p>
+                <p class="speech">"All functionality intact on smaller screens. Teams can review and edit on tablets, phones, whatever they're working from."</p>
+                <p class="stage-direction">SCREEN: Resize back to desktop width</p>
+            </div>
+
+            <div class="section">
+                <span class="timestamp">[4:15-4:35] TECHNICAL CREDIBILITY + VALUE</span>
+                <p class="stage-direction">SCREEN: Back to dashboard or keep face prominent</p>
+                <p class="speech">"Built this in <span class="emphasis">seven days</span> with Gemini 2.0 Flash - million-token context window, no RAG complexity, clean architecture. Domain-agnostic design means it works for any tender type without custom configuration."</p>
+                <p class="pause">[Brief pause]</p>
+                <p class="speech">"This solves the <span class="emphasis">multi-document problem</span> that makes tender tools actually useful in real procurement workflows. Not just generating content, but handling the actual structure of how tenders work."</p>
+            </div>
+
+            <div class="section">
+                <span class="timestamp">[4:35-4:50] CLOSE - THE ASK</span>
+                <p class="stage-direction">FACE: Prominent, genuine expression</p>
+                <p class="speech">"I have December through February free this summer. I want to work with your team - not because of the internship credit, but because <span class="emphasis">you're at the forefront of every AI development</span>. GPT, Agents, new model launches - you're immediately experimenting and shipping. That's exactly where I want to be learning and building."</p>
+                <p class="pause">[Pause, let that land]</p>
+                <p class="speech">"Let's do a week: I'll take this further - production polish, agent automation for end-to-end workflows, whatever adds the most value to TenderCreator. If it works, we keep going. If not, you still got something useful out of it."</p>
+                <p class="pause">[Pause]</p>
+                <p class="speech">"When can we chat?"</p>
+            </div>
+
+            <div class="section">
+                <span class="timestamp">[4:50] END</span>
+                <p class="stage-direction">SCREEN: Can show email/GitHub or just end naturally</p>
+                <p class="speech">"Thanks for watching, Peter. Talk soon."</p>
+                <p class="pause">[End recording]</p>
+            </div>
+
+            <div id="end-spacer"></div>
+        </div>
+    </div>
+
+    <script>
+        const playPauseBtn = document.getElementById('playPause');
+        const resetBtn = document.getElementById('reset');
+        const speedSlider = document.getElementById('speed');
+        const speedDisplay = document.getElementById('speedDisplay');
+        const fontSlider = document.getElementById('fontSize');
+        const fontDisplay = document.getElementById('fontDisplay');
+        const toggleMarkerBtn = document.getElementById('toggleMarker');
+        const container = document.getElementById('prompter-container');
+        const script = document.getElementById('script');
+        const marker = document.getElementById('marker');
+
+        let isPlaying = false;
+        let scrollAnimationId = null;
+        let speed = 3;
+        let fontSize = 20;
+        let markerVisible = true;
+        let lastTimestamp = null;
+        let isManualScrolling = false;
+        let manualScrollTimeout = null;
+
+        // Play/Pause
+        playPauseBtn.addEventListener('click', () => {
+            isPlaying = !isPlaying;
+            if (isPlaying) {
+                playPauseBtn.textContent = '⏸ Pause';
+                playPauseBtn.style.background = '#EF4444';
+                startScroll();
+            } else {
+                playPauseBtn.textContent = '▶ Play';
+                playPauseBtn.style.background = '#10B981';
+                stopScroll();
+            }
+        });
+
+        // Reset
+        resetBtn.addEventListener('click', () => {
+            container.scrollTop = 0;
+            if (isPlaying) {
+                playPauseBtn.click();
+            }
+        });
+
+        // Speed control
+        speedSlider.addEventListener('input', (e) => {
+            speed = parseInt(e.target.value);
+            speedDisplay.textContent = speed;
+        });
+
+        // Font size control
+        fontSlider.addEventListener('input', (e) => {
+            fontSize = parseInt(e.target.value);
+            fontDisplay.textContent = fontSize;
+            script.style.fontSize = fontSize + 'px';
+        });
+
+        // Toggle marker
+        toggleMarkerBtn.addEventListener('click', () => {
+            markerVisible = !markerVisible;
+            marker.style.display = markerVisible ? 'block' : 'none';
+            toggleMarkerBtn.textContent = markerVisible ? 'Hide Marker' : 'Show Marker';
+        });
+
+        // Scroll functions
+        function startScroll() {
+            lastTimestamp = null;
+
+            function animate(timestamp) {
+                if (!isPlaying) return;
+
+                // Pause auto-scroll during manual scrolling
+                if (isManualScrolling) {
+                    scrollAnimationId = requestAnimationFrame(animate);
+                    return;
+                }
+
+                if (lastTimestamp === null) {
+                    lastTimestamp = timestamp;
+                }
+
+                const deltaTime = timestamp - lastTimestamp;
+                lastTimestamp = timestamp;
+
+                // Pixels per second based on speed
+                const pixelsPerSecond = speed * 10;
+                const pixelsToScroll = (pixelsPerSecond * deltaTime) / 1000;
+
+                container.scrollTop += pixelsToScroll;
+
+                // Auto-stop at end
+                if (container.scrollTop >= container.scrollHeight - container.clientHeight) {
+                    playPauseBtn.click();
+                    return;
+                }
+
+                scrollAnimationId = requestAnimationFrame(animate);
+            }
+
+            scrollAnimationId = requestAnimationFrame(animate);
+        }
+
+        function stopScroll() {
+            if (scrollAnimationId) {
+                cancelAnimationFrame(scrollAnimationId);
+                scrollAnimationId = null;
+                lastTimestamp = null;
+            }
+        }
+
+        // Detect manual scrolling
+        container.addEventListener('wheel', () => {
+            isManualScrolling = true;
+            lastTimestamp = null; // Reset timestamp when manual scroll happens
+
+            clearTimeout(manualScrollTimeout);
+            manualScrollTimeout = setTimeout(() => {
+                isManualScrolling = false;
+            }, 150);
+        }, { passive: true });
+
+        container.addEventListener('touchstart', () => {
+            isManualScrolling = true;
+            lastTimestamp = null;
+        }, { passive: true });
+
+        container.addEventListener('touchend', () => {
+            clearTimeout(manualScrollTimeout);
+            manualScrollTimeout = setTimeout(() => {
+                isManualScrolling = false;
+            }, 150);
+        }, { passive: true });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (e.code === 'Space') {
+                e.preventDefault();
+                playPauseBtn.click();
+            } else if (e.code === 'KeyR') {
+                e.preventDefault();
+                resetBtn.click();
+            } else if (e.code === 'ArrowUp') {
+                e.preventDefault();
+                if (speed < 10) {
+                    speedSlider.value = ++speed;
+                    speedSlider.dispatchEvent(new Event('input'));
+                }
+            } else if (e.code === 'ArrowDown') {
+                e.preventDefault();
+                if (speed > 1) {
+                    speedSlider.value = --speed;
+                    speedSlider.dispatchEvent(new Event('input'));
+                }
+            } else if (e.code === 'KeyM') {
+                e.preventDefault();
+                toggleMarkerBtn.click();
+            }
+        });
+
+
+        // Initialize font size
+        script.style.fontSize = fontSize + 'px';
+    </script>
+</body>
+</html>
